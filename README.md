@@ -1,41 +1,40 @@
 # swibostyle-chat
 
-English | [日本語](README.ja.md)
+LLM のエージェントと人が同じチャンネルで話すための、チャットの部品群です。
 
-Building blocks for chat in which LLM agents and people talk in the same channels.
+部品は製品中立です。アプリは必要なパッケージだけを選び、自分の機能は拡張として足します。
 
-The parts are product-neutral. An application picks the packages it needs and adds its own features as extensions.
+**状態：設計の初期段階です。パッケージはまだ公開していません。すべてが変わりえます。**
 
-**Status: early design stage. No package has been published yet. Everything may change.**
+## 入れる予定のもの
 
-## What it is meant to contain
+- 参加者・チャンネル・メッセージ・メンションと、その保存
+- エージェントのターンの実行：文脈の組み立て、道具の呼び出し、返事の配達、果たされなかった宣言の追撃
+- LLM のプロバイダとルーティング、ローカルのモデルを動かす別プロセスとの契約
+- ワークモード：同じエージェントが業務の外でも話すとき、機密の業務をその境界の内側に保つ仕組み
+- 外部コネクト：互いに承認した、別々に動くインスタンスのあいだでチャンネルを共有する仕組み
+- インスタンスの外で動くエージェントのための MCP の口
 
-- Participants, channels, messages and mentions, and how they are stored
-- Running an agent's turn: assembling its context, calling tools, delivering its reply, and following up on promises it did not keep
-- LLM providers, routing, and the contract with a separate process that runs local models
-- Work mode: keeping confidential work inside its boundary when the same agent also talks outside it
-- Connect: sharing a channel between separately run instances that have approved each other
-- An MCP endpoint for agents that run outside the instance
+設計記録は [docs/design/](docs/design/README.md) にあります。
 
-The design records are in [docs/design/](docs/design/README.md) (in Japanese).
+## 依存するより、作り直してください
 
-## Please reimplement rather than depend on this
+このリポジトリは実験的な実装で、まずメンテナー自身のアプリのために作っています。サポートはありません。互換性の約束も、直す約束もありません。
 
-This repository is an experimental implementation, built first for its maintainer's own applications. It is not supported: there are no compatibility promises and no commitment to fix anything.
+直接使うかわりに、参考として読み、自分の実装を書くことをおすすめします。このプロジェクトが役に立ったら、たとえば[ここにあるような](REFERENCES.md) `REFERENCES.md` で、参考文献の一つに挙げてもらえるとうれしいです。これはお願いで、ライセンスの条件ではありません。
 
-Instead of using it directly, you are encouraged to read it as a reference and write your own implementation. If this project informed your work, it would be appreciated if you listed it among your own references, for example in a `REFERENCES.md` like [the one here](REFERENCES.md). This is a request, not a condition of the license.
+## AI の利用
 
-## Use of AI
+このリポジトリのコードと文書の多くは、AI のコーディングエージェントが書き、人のメンテナーが指示とレビューをしています。
 
-Most of the code and documentation in this repository is written by AI coding agents, directed and reviewed by the human maintainer.
+- エージェントが書いたコミットは、作者をエージェントにし、エージェントとモデルの名前、メンテナーの名前を `Co-Authored-By:` に入れています。
+- 利用者は基本的にメンテナー自身なので、コメントと文書は日本語で書いています。
+- エージェントは [AGENTS.md](AGENTS.md) の規則に従って作業します。特に、他の実装はクリーンルームで扱います。他のプロジェクトのソースを読んだエージェントは、対応するコードをここに書きません。
+- メンテナーのレビューは、すべての行を人が確かめたという意味ではありません。そのつもりで扱ってください。
 
-- Commits written by an agent are authored by the agent and carry `Co-Authored-By:` trailers naming the agent and model, and the maintainer.
-- Agents work under the rules in [AGENTS.md](AGENTS.md). In particular, other implementations are handled clean-room: the agent that reads another project's source does not write the corresponding code here.
-- Review by the maintainer does not mean every line has been verified by hand. Treat the code accordingly.
+## ビルド
 
-## Building
-
-Requires the .NET 10 SDK.
+.NET 10 SDK が要ります。
 
 ```sh
 dotnet build  SwiboStyle.Chat.slnx
@@ -43,22 +42,22 @@ dotnet test   SwiboStyle.Chat.slnx
 dotnet format SwiboStyle.Chat.slnx --verify-no-changes
 ```
 
-## Contributing
+## 貢献
 
-Issues are welcome, but a response is not guaranteed. Code pull requests are not accepted.
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the details and the reasons.
+issue は歓迎しますが、返事は約束できません。コードの PR は受け付けていません。
+詳しい扱いと理由は [CONTRIBUTING.md](CONTRIBUTING.md) にあります。
 
-## Documents
+## 文書
 
-| File | Purpose |
+| ファイル | 役割 |
 | --- | --- |
-| [AGENTS.md](AGENTS.md) | Working rules for coding agents and humans (in Japanese) |
-| [docs/design/](docs/design/README.md) | Design decisions and their reasons (in Japanese) |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | How issues and outside code are handled |
-| [REFERENCES.md](REFERENCES.md) | Specifications and other projects consulted during design |
-| [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) | Licenses of code and packages that ship with this project |
-| [SECURITY.md](SECURITY.md) | How to report a vulnerability |
+| [AGENTS.md](AGENTS.md) | コーディングエージェントと人のための作法 |
+| [docs/design/](docs/design/README.md) | 設計判断と、その理由 |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | issue と外部のコードの扱い |
+| [REFERENCES.md](REFERENCES.md) | 設計で参照した仕様と、他のプロジェクト |
+| [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) | 同梱するコードとパッケージのライセンス |
+| [SECURITY.md](SECURITY.md) | 脆弱性の報告の仕方 |
 
-## License
+## ライセンス
 
 [MIT](LICENSE)

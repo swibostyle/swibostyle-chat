@@ -1,13 +1,13 @@
-# Third-party notices
+# 第三者のライセンス
 
-This file lists code and packages that ship as part of this project, with their licenses.
+このプロジェクトの一部として配るコードとパッケージと、そのライセンス。
 
-Material that was only consulted during design, and is not included in the project, belongs in [REFERENCES.md](REFERENCES.md) instead.
+設計のときに参照しただけで、プロジェクトに含まれないものは [REFERENCES.md](REFERENCES.md) に書きます。
 
-## Shipped with the library
+## ライブラリと一緒に配るもの
 
-None yet.
+まだありません。
 
-## Used only to build and test
+## ビルドとテストにだけ使うもの
 
-None yet.
+まだありません。

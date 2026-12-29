@@ -1,26 +1,26 @@
-# References
+# 参考文献
 
-Specifications, documentation, and other projects consulted while designing this project.
+このプロジェクトを設計するときに参照した、仕様・文書・他のプロジェクト。
 
-Nothing listed here is included in the repository. Components that ship with the project are listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+ここに挙げたものは、リポジトリには含まれません。プロジェクトと一緒に配るものは [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) に書きます。
 
-## How entries are recorded
+## 記録の仕方
 
-Each entry states what it is, where it was read (with the commit or date), its license, and what was learned from it.
-For other implementations, only the design side reads the source. See the clean-room rules in [AGENTS.md](AGENTS.md).
+それぞれ、何か、いつ読んだか（コミットまたは日付）、ライセンス、何を学んだかを書きます。
+他の実装のソースは、設計の役だけが読みます。[AGENTS.md](AGENTS.md) のクリーンルームの規則を見てください。
 
-## Specifications and official documentation
+## 仕様と公式の文書
 
-Anyone working on this project may read these.
+このプロジェクトで作業する誰もが読んでよいもの。
 
-None yet.
+まだありません。
 
-## Other implementations
+## 他の実装
 
-None yet.
+まだありません。
 
-## Projects of the same maintainer
+## 同じメンテナーのプロジェクト
 
-| Source | Read on | What was learned |
+| 出どころ | 読んだ日 | 学んだこと |
 | --- | --- | --- |
-| [swibostyle-ssg](https://github.com/swibostyle/swibostyle-ssg) (`29eec85`, MIT) | 2026-12-29 | The working rules, the layout of the documents, the build settings and the release workflow that this repository follows. |
+| [swibostyle-ssg](https://github.com/swibostyle/swibostyle-ssg)（`29eec85`、MIT） | 2026-12-29 | このリポジトリが倣う作法、文書の構成、ビルドの設定、公開のワークフロー。 |

@@ -1,31 +1,31 @@
-# Contributing
+# 貢献について
 
-This project is currently built for its maintainer's own use. That shapes what can be accepted.
+このプロジェクトは、いまのところメンテナー自身が使うために作っています。受け付けられるものも、それに合わせて決まります。
 
-## Issues
+## issue
 
-Issues are welcome: bug reports, questions, and ideas. There is no promise of a response or a fix.
+issue は歓迎します。不具合の報告、質問、アイデアなど。返事や修正の約束はありません。
 
-Please describe problems in general terms. Do not include customer names, private data, or details of a specific engagement.
+問題は一般的な言葉で書いてください。顧客の名前、私的なデータ、特定の案件の詳細は書かないでください。
 
-## Code
+## コード
 
-Code pull requests are not accepted.
+コードの PR は受け付けていません。
 
-If you need a change, the recommended path is to reimplement it yourself, with or without an AI coding agent.
-[REFERENCES.md](REFERENCES.md) lists the specifications and projects that informed the design, and the license allows forks.
+変更が必要なら、おすすめは、AI のコーディングエージェントを使うかどうかにかかわらず、自分で実装し直すことです。
+設計で参考にした仕様やプロジェクトは [REFERENCES.md](REFERENCES.md) にあり、ライセンスはフォークを認めています。
 
-The reason is provenance. Every line in this repository is either written under the clean-room rules in [AGENTS.md](AGENTS.md) or moved in by the maintainer from the maintainer's own code, so that the MIT license on the whole remains easy to trust. Outside patches make that harder to guarantee.
+理由は、出どころをはっきりさせておくためです。このリポジトリの行はすべて、[AGENTS.md](AGENTS.md) のクリーンルームの規則に従って書いたものか、メンテナー自身のコードからメンテナーが移したものです。そうしておくことで、全体にかかる MIT ライセンスを信用しやすい状態に保てます。外部からのパッチは、それを保証しにくくします。
 
-### The exception: small snippets
+### 例外：小さな断片
 
-If a change really has to come from outside, a code snippet can be accepted under one of these terms:
+どうしても外部から変更を受け取る必要があるときは、次のどちらかの条件で、コードの断片を受け取れます。
 
-- **CC0 1.0** — post the snippet in an issue and state in the same comment that you wrote it yourself and dedicate it to the public domain under CC0 1.0.
-- **A contributor license agreement (CLA)** — not available yet.
+- **CC0 1.0**：断片を issue に書き、同じコメントの中で、自分で書いたものであり CC0 1.0 のもとでパブリックドメインに供することを明記してください。
+- **貢献者ライセンス契約（CLA）**：まだ用意していません。
 
-For now, this means CC0 only. The maintainer decides whether and how a snippet is used.
+いまのところ、CC0 だけです。断片を使うかどうか、どう使うかはメンテナーが決めます。
 
-## Security
+## セキュリティ
 
-See [SECURITY.md](SECURITY.md).
+[SECURITY.md](SECURITY.md) を見てください。

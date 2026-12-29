@@ -1,5 +1,5 @@
-# Security
+# セキュリティ
 
-Please report vulnerabilities privately through GitHub's "Report a vulnerability" button on the Security tab of this repository. Do not open a public issue for them.
+脆弱性は、このリポジトリの Security タブにある「Report a vulnerability」のボタンから、非公開で報告してください。公開の issue には書かないでください。
 
-This project is maintained on a best-effort basis. There is no guaranteed response time.
+このプロジェクトは、できる範囲で保守しています。返事の時期の約束はありません。

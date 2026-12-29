@@ -2,7 +2,7 @@
   <PropertyGroup>
     <RootNamespace>SwiboStyle.Chat</RootNamespace>
     <PackageId>SwiboStyle.Chat</PackageId>
-    <Description>Participants, channels, messages and mentions for chat between LLM agents and people. Experimental and unsupported.</Description>
+    <Description>LLM のエージェントと人が話すチャットの、参加者・チャンネル・メッセージ・メンション。実験的な実装で、サポートはありません。</Description>
     <PackageTags>chat;llm;agents</PackageTags>
   </PropertyGroup>
 </Project>
