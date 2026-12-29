@@ -2,4 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/SwiboStyle.Chat/SwiboStyle.Chat.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SwiboStyle.Chat.Tests/SwiboStyle.Chat.Tests.csproj" />
+  </Folder>
 </Solution>
