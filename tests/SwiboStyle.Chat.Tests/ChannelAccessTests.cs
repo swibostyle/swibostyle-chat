@@ -55,6 +55,21 @@ public class ChannelAccessTests
     }
 
     [Fact]
+    public void RoleHoldersLeaveOutAParticipantOfAnotherInstanceEvenWithADirectGrant()
+    {
+        var p = Remote("guest");
+        ChannelGrant[] grants =
+        [
+            new(Office, GrantTarget.ToGroup(Leads), ChannelAccessLevel.Write),
+            new(Office, GrantTarget.ToParticipant(p.Id), ChannelAccessLevel.Write),
+        ];
+        GroupMembership[] memberships = [new(Leads, p.Id, Role: "lead")];
+
+        Assert.Equal(ChannelAccessLevel.Write, ChannelAccess.LevelFor(Office, p, grants, memberships));
+        Assert.Empty(ChannelAccess.RoleHolders(Office, "lead", grants, memberships, [p]));
+    }
+
+    [Fact]
     public void ARetiredParticipantReachesNothing()
     {
         var p = Local("old", retired: true);

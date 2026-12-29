@@ -53,7 +53,7 @@ public static class ChannelAccess
     /// <param name="role">役割。</param>
     /// <param name="grants">付与。</param>
     /// <param name="memberships">所属。</param>
-    /// <param name="participants">参加者。引退した者と、チャンネルに入れない者は除く。</param>
+    /// <param name="participants">参加者。引退した者、チャンネルに入れない者、他のインスタンスの者は除く。</param>
     public static IReadOnlySet<Guid> RoleHolders(
         Guid channelId,
         string role,
@@ -79,7 +79,7 @@ public static class ChannelAccess
             .ToHashSet();
 
         return participants
-            .Where(p => candidates.Contains(p.Id) && LevelFor(channelId, p, grantList, membershipList) is not null)
+            .Where(p => p.IsLocal && candidates.Contains(p.Id) && LevelFor(channelId, p, grantList, membershipList) is not null)
             .Select(p => p.Id)
             .ToHashSet();
     }
