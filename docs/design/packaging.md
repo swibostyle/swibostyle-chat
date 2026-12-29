@@ -6,6 +6,8 @@
 
 [全体の構成](architecture.md#パッケージ)にある NuGet パッケージを配る。アプリは必要なものだけを参照する。
 
+参考のアプリ（[全体の構成](architecture.md#参考のアプリ)）と、ローカルのモデルを動かす別プロセスのプログラムは配らない。
+
 ## 名前
 
 パッケージの ID と名前空間は `SwiboStyle.Chat` と、その下の `SwiboStyle.Chat.Agents` などにそろえる。
