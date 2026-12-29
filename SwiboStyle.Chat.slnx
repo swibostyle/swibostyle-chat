@@ -1,0 +1,5 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SwiboStyle.Chat/SwiboStyle.Chat.csproj" />
+  </Folder>
+</Solution>
