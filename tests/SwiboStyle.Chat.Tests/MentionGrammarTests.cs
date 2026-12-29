@@ -28,8 +28,8 @@ public class MentionGrammarTests
     [InlineData("@keiri@example です", "keiri", "example")]
     [InlineData("おはよう@keiri@example", "keiri", "example")]
     [InlineData("@keiri@my-office", "keiri", "my-office")]
+    [InlineData("@keiri@my_office", "keiri", "my_office")]
     [InlineData("@keiri@example.", "keiri", "example")]
-    [InlineData("@keiri@example-", "keiri", "example")]
     public void ReadsAQualifiedHandle(string text, string handle, string instance)
     {
         Assert.Equal([(handle, (string?)instance)], Parsed(text));
@@ -55,6 +55,9 @@ public class MentionGrammarTests
     [InlineData("@keiri@example@other")]
     [InlineData("@keiri.example")]
     [InlineData("@keiri@example.com")]
+    [InlineData("@keiri@example-")]
+    [InlineData("@keiri@example_")]
+    [InlineData("@keiri@example-@other")]
     public void DoesNotCutATokenShort(string text)
     {
         Assert.Empty(MentionGrammar.Parse(text));

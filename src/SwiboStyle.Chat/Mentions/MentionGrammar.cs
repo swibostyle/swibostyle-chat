@@ -22,12 +22,12 @@ public static partial class MentionGrammar
         foreach (Match match in Token().Matches(text))
         {
             var end = match.Index + match.Length;
-            if (IsCutShort(text, end))
+            var instance = match.Groups["instance"];
+            if (IsCutShort(text, end, instance.Success))
             {
                 continue;
             }
 
-            var instance = match.Groups["instance"];
             tokens.Add(new MentionToken(
                 match.Index,
                 match.Length,
@@ -38,7 +38,7 @@ public static partial class MentionGrammar
         return tokens;
     }
 
-    private static bool IsCutShort(string text, int end)
+    private static bool IsCutShort(string text, int end, bool qualified)
     {
         if (end >= text.Length)
         {
@@ -47,6 +47,12 @@ public static partial class MentionGrammar
 
         var next = text[end];
         if (next == '@')
+        {
+            return true;
+        }
+
+        // インスタンス名は英数字で終わるので、続く _ や - は名前の途中で切れたしるし。
+        if (qualified && (next is '_' or '-'))
         {
             return true;
         }
