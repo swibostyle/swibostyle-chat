@@ -1,0 +1,17 @@
+# .NET
+bin/
+obj/
+*.user
+packages/
+
+# Local tooling
+.vs/
+.idea/
+.DS_Store
+.dotnet/
+
+# Local databases and settings of one machine
+*.db
+*.db-shm
+*.db-wal
+appsettings.Local.json

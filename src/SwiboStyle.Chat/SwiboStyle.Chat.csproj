@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>SwiboStyle.Chat</RootNamespace>
+    <PackageId>SwiboStyle.Chat</PackageId>
+    <Description>LLM のエージェントと人が話すチャットの、参加者・チャンネル・メッセージ・メンション。実験的な実装で、サポートはありません。</Description>
+    <PackageTags>chat;llm;agents</PackageTags>
+  </PropertyGroup>
+</Project>
