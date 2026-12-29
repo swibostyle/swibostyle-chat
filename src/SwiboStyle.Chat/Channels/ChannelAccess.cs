@@ -88,7 +88,7 @@ public static class ChannelAccess
     {
         GrantTarget.EveryoneTarget => participant.IsLocal,
         GrantTarget.ParticipantTarget p => p.ParticipantId == participant.Id,
-        GrantTarget.GroupTarget g => groups.Contains(g.GroupId),
+        GrantTarget.GroupTarget g => participant.IsLocal && groups.Contains(g.GroupId),
         _ => false,
     };
 }

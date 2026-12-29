@@ -44,6 +44,17 @@ public class ChannelAccessTests
     }
 
     [Fact]
+    public void AGroupGrantDoesNotReachParticipantsOfOtherInstances()
+    {
+        var p = Remote("guest");
+        ChannelGrant[] grants = [new(Office, GrantTarget.ToGroup(Accounts), ChannelAccessLevel.Write)];
+        GroupMembership[] memberships = [new(Accounts, p.Id, Role: "lead")];
+
+        Assert.Null(ChannelAccess.LevelFor(Office, p, grants, memberships));
+        Assert.Empty(ChannelAccess.RoleHolders(Office, "lead", grants, memberships, [p]));
+    }
+
+    [Fact]
     public void ARetiredParticipantReachesNothing()
     {
         var p = Local("old", retired: true);
