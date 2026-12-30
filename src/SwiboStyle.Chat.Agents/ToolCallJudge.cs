@@ -115,7 +115,7 @@ public sealed class ToolCallJudge(LlmRouter router, ILogger logger)
             {
                 if (el.ValueKind != JsonValueKind.Object)
                     continue;
-                if (!el.TryGetProperty("index", out var idxEl) || !idxEl.TryGetInt32(out var idx) || idx < 1 || idx > count)
+                if (!el.TryGetProperty("index", out var idxEl) || idxEl.ValueKind != JsonValueKind.Number || !idxEl.TryGetInt32(out var idx) || idx < 1 || idx > count)
                     continue;
                 if (!el.TryGetProperty("intendedAsCall", out var callEl)
                     || callEl.ValueKind is not (JsonValueKind.True or JsonValueKind.False))

@@ -35,4 +35,15 @@ public class ToolCallJudgeTests
         Assert.False(ToolCallJudge.TryParse("""{"index":1}""", 1, out _));
         Assert.False(ToolCallJudge.TryParse("not json", 1, out _));
     }
+
+    [Fact]
+    public void 番号が数値でない要素は例外にせず捨てる()
+    {
+        var ok = ToolCallJudge.TryParse(
+            """{"results":[{"index":"1","intendedAsCall":true},{"index":2,"intendedAsCall":false}]}""", 2, out var verdicts);
+
+        Assert.True(ok);
+        Assert.Single(verdicts);
+        Assert.Equal(2, verdicts[0].Index);
+    }
 }

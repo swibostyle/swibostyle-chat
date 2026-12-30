@@ -118,4 +118,17 @@ public class CensoredFenceTests
         Assert.False(CensoredFence.Contains("普通の本文"));
         Assert.False(CensoredFence.Contains(null));
     }
+
+    [Theory]
+    [InlineData("</cen</censored>sored>hidden")]
+    [InlineData("<</censored>/censored>hidden")]
+    [InlineData("</cen</cen</censored>sored>sored>hidden")]
+    public void 字句の中に字句を挟んでも中から閉じられない(string fragment)
+    {
+        var wrapped = CensoredFence.Wrap(fragment, FenceExec.Sealed);
+
+        Assert.DoesNotContain("hidden", CensoredFence.RemoveForModel("前 " + wrapped + " 後"));
+        Assert.Single(CensoredFence.FenceSpans(wrapped));
+        Assert.False(CensoredFence.Contains(CensoredFence.StripTokens(fragment)));
+    }
 }

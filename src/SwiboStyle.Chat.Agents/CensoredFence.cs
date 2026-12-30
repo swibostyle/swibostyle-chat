@@ -56,9 +56,18 @@ public static partial class CensoredFence
         _ => "<censored>",
     };
 
-    /// <summary>フェンスの字句だけを剥がし、中身は残す。</summary>
-    public static string StripTokens(string text) =>
-        string.IsNullOrEmpty(text) ? text : AnyToken().Replace(text, "");
+    /// <summary>
+    /// フェンスの字句だけを剥がし、中身は残す。
+    /// 剥がした跡に新しい字句ができることがあるので（字句の中に字句を挟んだ入力）、無くなるまで繰り返す。
+    /// </summary>
+    public static string StripTokens(string text)
+    {
+        if (string.IsNullOrEmpty(text))
+            return text;
+        while (AnyToken().IsMatch(text))
+            text = AnyToken().Replace(text, "");
+        return text;
+    }
 
     /// <summary>断片をフェンスで包む。中身の字句は剥がすので、中から閉じることはできない。</summary>
     public static string Wrap(string fragment, FenceExec exec) =>
