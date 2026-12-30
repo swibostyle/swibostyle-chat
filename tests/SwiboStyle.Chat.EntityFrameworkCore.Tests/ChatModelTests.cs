@@ -197,8 +197,8 @@ public sealed class ChatModelTests : IDisposable
                 ChannelGrantRow.From(new ChannelGrant(hall.Id, GrantTarget.Everyone, ChannelAccessLevel.Write)),
                 ChannelGrantRow.From(new ChannelGrant(office.Id, GrantTarget.ToGroup(group.Id), ChannelAccessLevel.Read)));
             db.AddRange(
-                new GroupMembershipRow { GroupId = group.Id, ParticipantId = local.Id },
-                new GroupMembershipRow { GroupId = group.Id, ParticipantId = remote.Id });
+                new GroupMembershipRow { GroupId = group.Id, ParticipantId = local.Id, Role = null },
+                new GroupMembershipRow { GroupId = group.Id, ParticipantId = remote.Id, Role = null });
             await db.SaveChangesAsync();
         }
 

@@ -4,7 +4,7 @@ namespace SwiboStyle.Chat.EntityFrameworkCore;
 public class ChannelRow
 {
     /// <summary>ID。</summary>
-    public Guid Id { get; set; }
+    public required Guid Id { get; set; }
 
     /// <summary>名前。</summary>
     public required string Name { get; set; }

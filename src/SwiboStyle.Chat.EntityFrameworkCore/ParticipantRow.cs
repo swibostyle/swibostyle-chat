@@ -9,7 +9,7 @@ namespace SwiboStyle.Chat.EntityFrameworkCore;
 public class ParticipantRow
 {
     /// <summary>インスタンスをまたいで変わらない ID。</summary>
-    public Guid Id { get; set; }
+    public required Guid Id { get; set; }
 
     /// <summary>ハンドル。</summary>
     public required string Handle { get; set; }

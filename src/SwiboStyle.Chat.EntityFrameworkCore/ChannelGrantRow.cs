@@ -9,10 +9,10 @@ namespace SwiboStyle.Chat.EntityFrameworkCore;
 public class ChannelGrantRow
 {
     /// <summary>ID。</summary>
-    public Guid Id { get; set; }
+    public required Guid Id { get; set; }
 
     /// <summary>チャンネル。</summary>
-    public Guid ChannelId { get; set; }
+    public required Guid ChannelId { get; set; }
 
     /// <summary>付与先の種類。</summary>
     public required GrantTargetKind TargetKind { get; set; }

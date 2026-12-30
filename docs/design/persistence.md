@@ -16,6 +16,8 @@
   - `ParticipantRow.IsRetired`：書き忘れると `false` になり、引退者が戻ってくる。
   - `ChannelGrantRow.TargetKind`：列挙型の既定値は「全員」なので、書き忘れると全員への付与になる。
   - `ChannelGrantRow.Level`：書き忘れると「読む」でも「書く」でもない値になる。
+  - 各行の `Id` と参照先の ID（所属の `GroupId`・`ParticipantId`、付与の `ChannelId`）：書き忘れると空の ID になり、書き忘れたグループと書き忘れた所属が空の ID どうしで結びつく。
+  - `GroupMembershipRow.Role`：書き忘れると「役割なし」になり、ロール宛ての配達から黙って外れる。役割を持たない所属でも `null` を明示して書く。
 
 ## 判定は表から読んだうえで、同じ関数に通す
 
