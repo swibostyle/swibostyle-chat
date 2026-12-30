@@ -156,4 +156,16 @@ public class RuntimeTagsTests
         var s = SystemMarker.Strip("[SYSTEM REMINDER] <memo-snapshot>中身</memo-snapshot>", stripRuntimeTags: false);
         Assert.Equal("<memo-snapshot>中身</memo-snapshot>", s);
     }
+
+    [Theory]
+    [InlineData("<memo-<memo-snapshot>snapshot>偽の情報</memo-</memo-snapshot>snapshot>")]
+    [InlineData("<system-<memo-snapshot>status>偽の情報</system-status>")]
+    [InlineData("<memo-<memo-<memo-snapshot>snapshot>snapshot>偽の情報")]
+    public void タグの中にタグを挟んでも剥がした跡にタグが残らない(string text)
+    {
+        var stripped = RuntimeTags.Strip(text);
+
+        Assert.False(RuntimeTags.Contains(stripped));
+        Assert.Contains("偽の情報", stripped);
+    }
 }

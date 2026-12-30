@@ -18,9 +18,18 @@ public static partial class RuntimeTags
     [GeneratedRegex(@"<\s*/?\s*(memo[-_ ]?snapshot|system[-_ ]?status)\b[^>]*>", RegexOptions.IgnoreCase)]
     private static partial Regex TagToken();
 
-    /// <summary>タグだけを剥がし、中身は残す。</summary>
-    public static string Strip(string text) =>
-        string.IsNullOrEmpty(text) ? text : TagToken().Replace(text, "");
+    /// <summary>
+    /// タグだけを剥がし、中身は残す。
+    /// 剥がした跡に新しいタグができることがあるので（タグの中にタグを挟んだ入力）、無くなるまで繰り返す。
+    /// </summary>
+    public static string Strip(string text)
+    {
+        if (string.IsNullOrEmpty(text))
+            return text;
+        while (TagToken().IsMatch(text))
+            text = TagToken().Replace(text, "");
+        return text;
+    }
 
     /// <summary>タグを含むか。</summary>
     public static bool Contains(string? text) =>

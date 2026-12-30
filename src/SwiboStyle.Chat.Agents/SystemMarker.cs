@@ -23,17 +23,36 @@ public static partial class SystemMarker
     {
         if (string.IsNullOrEmpty(text))
             return text;
-        var s = MarkerPattern().Replace(text, "");
-        s = DegenerationDetector.StripTemplateTokens(s);
-        if (stripRuntimeTags)
-            s = RuntimeTags.Strip(s);
+        // ある種類を剥がした跡に、別の種類の字句ができることがある（標識の中にタグを挟んだ入力など）。
+        // 種類ごとでなく全体を、変わらなくなるまで繰り返す。剥がすたびに短くなるので、必ず止まる。
+        var s = text;
+        while (true)
+        {
+            var before = s;
+            s = MarkerPattern().Replace(s, "");
+            s = DegenerationDetector.StripTemplateTokens(s);
+            if (stripRuntimeTags)
+                s = RuntimeTags.Strip(s);
+            if (s.Length == before.Length)
+                break;
+        }
         s = ExtraSpaces().Replace(s, " ");
         return s.Trim();
     }
 
-    /// <summary>モデルに見せる本文にする（検閲フェンスを中身ごと除いてから剥がす）。</summary>
-    public static string SanitizeForModel(string? text) =>
-        string.IsNullOrEmpty(text) ? "" : Strip(CensoredFence.RemoveForModel(text));
+    /// <summary>
+    /// モデルに見せる本文にする（検閲フェンスを中身ごと除いてから剥がす）。
+    /// 剥がした跡にフェンスの字句ができたら、それも除く（変わらなくなるまで繰り返す）。
+    /// </summary>
+    public static string SanitizeForModel(string? text)
+    {
+        if (string.IsNullOrEmpty(text))
+            return "";
+        var s = Strip(CensoredFence.RemoveForModel(text));
+        while (CensoredFence.Contains(s))
+            s = Strip(CensoredFence.RemoveForModel(s));
+        return s;
+    }
 
     /// <summary>標識を付ける。</summary>
     public static string Prefix(string text) => $"{Marker} {text}";
