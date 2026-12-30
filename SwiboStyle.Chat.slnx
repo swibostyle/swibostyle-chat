@@ -1,8 +1,10 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/SwiboStyle.Chat/SwiboStyle.Chat.csproj" />
+    <Project Path="src/SwiboStyle.Chat.EntityFrameworkCore/SwiboStyle.Chat.EntityFrameworkCore.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/SwiboStyle.Chat.Tests/SwiboStyle.Chat.Tests.csproj" />
+    <Project Path="tests/SwiboStyle.Chat.EntityFrameworkCore.Tests/SwiboStyle.Chat.EntityFrameworkCore.Tests.csproj" />
   </Folder>
 </Solution>
