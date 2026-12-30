@@ -35,11 +35,42 @@ public static partial class RuntimeTags
     public static bool Contains(string? text) =>
         !string.IsNullOrEmpty(text) && TagToken().IsMatch(text);
 
-    /// <summary>タグで囲まれた区間を検閲フェンスに封じる。閉じが無ければ末尾まで封じる（同じ名前の入れ子は深さで数える）。</summary>
+    private const int MaxSealPasses = 8;
+
+    /// <summary>
+    /// タグで囲まれた区間を検閲フェンスに封じる。閉じが無ければ末尾まで封じる（同じ名前の入れ子は深さで数える）。
+    /// 返す本文には、フェンスの外にタグが残らない。
+    /// </summary>
     public static string SealForDelivery(string text)
     {
         if (string.IsNullOrEmpty(text) || !TagToken().IsMatch(text))
             return text;
+        // 孤立した閉じタグを捨てた跡に、新しいタグができることがある。フェンスの外にタグが無くなるまで繰り返す。
+        // 回数を使い切っても残るなら、全体を封じる（漏らすより隠しすぎる側に倒す）。
+        var s = text;
+        for (var pass = 0; pass < MaxSealPasses; pass++)
+        {
+            s = SealOnce(s);
+            if (!HasTagOutsideFences(s))
+                return s;
+        }
+        return CensoredFence.Wrap(s, FenceExec.Skipped);
+    }
+
+    private static bool HasTagOutsideFences(string text)
+    {
+        var pos = 0;
+        foreach (var (start, end) in CensoredFence.FenceSpans(text))
+        {
+            if (start > pos && TagToken().Match(text, pos, start - pos).Success)
+                return true;
+            pos = end;
+        }
+        return pos < text.Length && TagToken().Match(text, pos, text.Length - pos).Success;
+    }
+
+    private static string SealOnce(string text)
+    {
         // 既にあるフェンスの中には、フェンスを作らない。入れ子にすると外側の閉じを見失い、封じた文がモデルに漏れる。
         var fences = CensoredFence.FenceSpans(text);
         var result = new System.Text.StringBuilder();

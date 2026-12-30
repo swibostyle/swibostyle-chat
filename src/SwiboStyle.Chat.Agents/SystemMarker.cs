@@ -23,8 +23,9 @@ public static partial class SystemMarker
     {
         if (string.IsNullOrEmpty(text))
             return text;
-        // ある種類を剥がした跡に、別の種類の字句ができることがある（標識の中にタグを挟んだ入力など）。
-        // 種類ごとでなく全体を、変わらなくなるまで繰り返す。剥がすたびに短くなるので、必ず止まる。
+        // ある処理の跡に、別の種類の字句ができることがある（標識の中にタグを挟んだ入力や、
+        // 空白をまとめた跡にできるタグなど）。空白の正規化まで含めた全体を、変わらなくなるまで繰り返す。
+        // どの処理も文字を増やさないので、必ず止まる。
         var s = text;
         while (true)
         {
@@ -33,25 +34,28 @@ public static partial class SystemMarker
             s = DegenerationDetector.StripTemplateTokens(s);
             if (stripRuntimeTags)
                 s = RuntimeTags.Strip(s);
+            s = ExtraSpaces().Replace(s, " ").Trim();
             if (s.Length == before.Length)
-                break;
+                return s;
         }
-        s = ExtraSpaces().Replace(s, " ");
-        return s.Trim();
     }
 
     /// <summary>
     /// モデルに見せる本文にする（検閲フェンスを中身ごと除いてから剥がす）。
-    /// 剥がした跡にフェンスの字句ができたら、それも除く（変わらなくなるまで繰り返す）。
+    /// フェンスの除去と剥がしの全体を、変わらなくなるまで繰り返す。出てきた本文には、どの字句も残らない。
     /// </summary>
     public static string SanitizeForModel(string? text)
     {
         if (string.IsNullOrEmpty(text))
             return "";
-        var s = Strip(CensoredFence.RemoveForModel(text));
-        while (CensoredFence.Contains(s))
+        var s = text;
+        while (true)
+        {
+            var before = s;
             s = Strip(CensoredFence.RemoveForModel(s));
-        return s;
+            if (s.Length == before.Length)
+                return s;
+        }
     }
 
     /// <summary>標識を付ける。</summary>
