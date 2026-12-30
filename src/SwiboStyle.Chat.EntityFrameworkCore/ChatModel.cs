@@ -56,9 +56,13 @@ public static class ChatModel
 
         modelBuilder.Entity<ChannelGrantRow>(e =>
         {
-            e.ToTable("ChatChannelGrants", t => t.HasCheckConstraint(
-                "CK_ChatChannelGrants_Target",
-                "(\"TargetKind\" = 'Everyone' AND \"TargetId\" IS NULL) OR (\"TargetKind\" <> 'Everyone' AND \"TargetId\" IS NOT NULL)"));
+            e.ToTable("ChatChannelGrants", t =>
+            {
+                t.HasCheckConstraint(
+                    "CK_ChatChannelGrants_Target",
+                    "(\"TargetKind\" = 'Everyone' AND \"TargetId\" IS NULL) OR (\"TargetKind\" IN ('Participant', 'Group') AND \"TargetId\" IS NOT NULL)");
+                t.HasCheckConstraint("CK_ChatChannelGrants_Level", "\"Level\" IN ('Read', 'Write')");
+            });
             e.HasKey(g => g.Id);
             e.Property(g => g.Id).ValueGeneratedNever();
             e.Property(g => g.TargetKind).HasConversion<string>().HasMaxLength(16);

@@ -73,6 +73,42 @@ public sealed class ChatModelTests : IDisposable
     }
 
     [Fact]
+    public void TheTableRejectsAnUnknownLevel()
+    {
+        using var db = testDb.NewContext();
+        var channel = Channel("hall");
+        db.Add(channel);
+        db.Add(new ChannelGrantRow
+        {
+            Id = Guid.NewGuid(),
+            ChannelId = channel.Id,
+            TargetKind = GrantTargetKind.Everyone,
+            TargetId = null,
+            Level = (ChannelAccessLevel)0,
+        });
+
+        Assert.Throws<DbUpdateException>(() => db.SaveChanges());
+    }
+
+    [Fact]
+    public void TheTableRejectsAnUnknownTargetKind()
+    {
+        using var db = testDb.NewContext();
+        var channel = Channel("hall");
+        db.Add(channel);
+        db.Add(new ChannelGrantRow
+        {
+            Id = Guid.NewGuid(),
+            ChannelId = channel.Id,
+            TargetKind = (GrantTargetKind)9,
+            TargetId = Guid.NewGuid(),
+            Level = ChannelAccessLevel.Read,
+        });
+
+        Assert.Throws<DbUpdateException>(() => db.SaveChanges());
+    }
+
+    [Fact]
     public void GrantsRoundTripThroughTheTable()
     {
         var channel = Channel("hall");
@@ -124,6 +160,21 @@ public sealed class ChatModelTests : IDisposable
             TargetKind = GrantTargetKind.Group,
             TargetId = null,
             Level = ChannelAccessLevel.Read,
+        };
+
+        Assert.Throws<InvalidOperationException>(() => row.ToGrant());
+    }
+
+    [Fact]
+    public void ARowWithAnUnknownLevelIsNotReadAsAGrant()
+    {
+        var row = new ChannelGrantRow
+        {
+            Id = Guid.NewGuid(),
+            ChannelId = Guid.NewGuid(),
+            TargetKind = GrantTargetKind.Everyone,
+            TargetId = null,
+            Level = (ChannelAccessLevel)0,
         };
 
         Assert.Throws<InvalidOperationException>(() => row.ToGrant());

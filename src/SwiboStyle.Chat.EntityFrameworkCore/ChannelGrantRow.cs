@@ -2,7 +2,10 @@ using SwiboStyle.Chat.Channels;
 
 namespace SwiboStyle.Chat.EntityFrameworkCore;
 
-/// <summary>チャンネルへの付与の表の行。</summary>
+/// <summary>
+/// チャンネルへの付与の表の行。付与先と強さは <see langword="required"/> にする
+/// （付与先の種類の既定値は「全員」なので、書き忘れると全員への付与になる）。
+/// </summary>
 public class ChannelGrantRow
 {
     /// <summary>ID。</summary>
@@ -12,13 +15,13 @@ public class ChannelGrantRow
     public Guid ChannelId { get; set; }
 
     /// <summary>付与先の種類。</summary>
-    public GrantTargetKind TargetKind { get; set; }
+    public required GrantTargetKind TargetKind { get; set; }
 
     /// <summary>付与先の参加者かグループの ID。全員への付与では <see langword="null"/>。表の制約でも揃えている。</summary>
-    public Guid? TargetId { get; set; }
+    public required Guid? TargetId { get; set; }
 
     /// <summary>強さ。</summary>
-    public ChannelAccessLevel Level { get; set; }
+    public required ChannelAccessLevel Level { get; set; }
 
     /// <summary>判定に渡す形と同じ付与から、行を作る。</summary>
     public static ChannelGrantRow From(ChannelGrant grant)
@@ -53,6 +56,11 @@ public class ChannelGrantRow
             GrantTargetKind.Group when TargetId is Guid id => GrantTarget.ToGroup(id),
             _ => throw new InvalidOperationException($"付与 {Id} の付与先が壊れています（{TargetKind}・{TargetId}）。"),
         };
+
+        if (!Enum.IsDefined(Level))
+        {
+            throw new InvalidOperationException($"付与 {Id} の強さが壊れています（{Level}）。");
+        }
 
         return new ChannelGrant(ChannelId, target, Level);
     }
