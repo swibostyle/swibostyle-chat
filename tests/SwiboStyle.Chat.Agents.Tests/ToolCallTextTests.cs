@@ -285,6 +285,7 @@ public class ToolCallTextTests
         var suspects = ToolCallText.ExtractSuspectLines(content, Known);
 
         var line = Assert.Single(suspects);
+        Assert.Equal(content, line);
         Assert.False(ToolCallText.HasProseBeyondSuspects(content, Known));
     }
 
@@ -295,6 +296,7 @@ public class ToolCallTextTests
         var suspects = ToolCallText.ExtractSuspectLines(content, ["get_latest_image"]);
 
         var line = Assert.Single(suspects);
+        Assert.Equal("get_latest_image(slot=\"全体\")", line);
         Assert.True(ToolCallText.HasProseBeyondSuspects(content, ["get_latest_image"]));
     }
 
@@ -342,6 +344,7 @@ public class ToolCallTextTests
 
         var line = Assert.Single(suspects);
         Assert.Equal(201, line.Length);
+        Assert.EndsWith("…", line);
         Assert.Equal(content[..200], line[..200]);
     }
 
@@ -362,6 +365,8 @@ public class ToolCallTextTests
 
         Assert.True(ToolCallText.HasProseBeyondSuspects(content, known));
         var line = Assert.Single(ToolCallText.ExtractSuspectLines(content, known));
+        Assert.Equal("write_lending_entry(entry_type=\"memo\", body=\"x\")", line);
+        Assert.DoesNotContain("記録します", line);
     }
 
     [Fact]
@@ -372,6 +377,7 @@ public class ToolCallTextTests
 
         Assert.True(ToolCallText.HasProseBeyondSuspects(content, known));
         var line = Assert.Single(ToolCallText.ExtractSuspectLines(content, known));
+        Assert.Equal("write_lending_entry(entry_type=\"memo\")", line);
     }
 
     [Fact]
@@ -381,6 +387,7 @@ public class ToolCallTextTests
 
         Assert.True(ToolCallText.HasProseBeyondSuspects(content, Known));
         var line = Assert.Single(ToolCallText.ExtractSuspectLines(content, Known));
+        Assert.Equal("<tool_call>{\"name\":\"open_shelf\"}", line);
     }
 
     [Fact]
@@ -391,6 +398,7 @@ public class ToolCallTextTests
 
         Assert.False(ToolCallText.HasProseBeyondSuspects(content, known));
         var line = Assert.Single(ToolCallText.ExtractSuspectLines(content, known));
+        Assert.Equal(content, line);
     }
 
     private static readonly string[] TailKnown = ["noop", "post_message", "open_shelf", "wake_after"];
