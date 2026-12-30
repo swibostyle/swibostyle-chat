@@ -17,8 +17,11 @@ public class ParticipantRow
     /// <summary>素性。</summary>
     public ParticipantKind Kind { get; set; }
 
-    /// <summary>他のインスタンスの参加者なら、そのインスタンス名。このインスタンスの参加者なら <see langword="null"/>。</summary>
-    public string? Instance { get; set; }
+    /// <summary>
+    /// 他のインスタンスの参加者なら、そのインスタンス名。このインスタンスの参加者なら <see langword="null"/>。
+    /// このインスタンスの参加者でも、明示して書く（書き忘れると、他のインスタンスの参加者が「全員」に入る）。
+    /// </summary>
+    public required string? Instance { get; set; }
 
     /// <summary>引退したか。</summary>
     public bool IsRetired { get; set; }
