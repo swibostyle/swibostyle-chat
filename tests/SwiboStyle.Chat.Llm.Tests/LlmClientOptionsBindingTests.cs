@@ -20,16 +20,16 @@ public class LlmClientOptionsBindingTests
     }
 
     [Fact]
-    public void SwiboChatLlmThinkingで上書きできる()
+    public void 渡した節のThinkingで上書きできる()
     {
         var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
         {
-            ["SwiboChat:Llm:Thinking:ThinkingCharBudget"] = "5000",
-            ["SwiboChat:Llm:Thinking:ThinkingBudgetSeconds"] = "60",
+            ["App:Llm:Thinking:ThinkingCharBudget"] = "5000",
+            ["App:Llm:Thinking:ThinkingBudgetSeconds"] = "60",
         }).Build();
 
         var services = new ServiceCollection();
-        services.AddSwiboChatLlm(config);
+        services.AddSwiboChatLlm(config.GetSection("App:Llm"));
         var sp = services.BuildServiceProvider();
 
         var options = sp.GetRequiredService<LlmClientOptions>();

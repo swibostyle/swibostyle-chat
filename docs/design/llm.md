@@ -45,15 +45,16 @@
 
 ## 設定
 
-値が無ければ、コードの既定値を使う。
+`AddSwiboChatLlm` には、この層の設定の節を渡す（例：`configuration.GetSection("SwiboChat:Llm")`）。節の名前は利用側が決める。すでに動いているアプリは、設定の鍵や環境変数の名前を変えずに済む。
+値が無ければ、コードの既定値を使う。下の表は、渡した節の中の名前。
 
 | 節 | 鍵 |
 | --- | --- |
-| `SwiboChat:Llm:Thinking` | `ThinkingCharBudget`、`ThinkingBudgetSeconds` |
-| `SwiboChat:Llm:Timeouts` | `FirstTokenSeconds`、`IdleSeconds` |
-| `SwiboChat:Llm:Wol` | `Attempts`、`IntervalSeconds`、`RunnerAttempts`、`RunnerIntervalSeconds` |
-| `SwiboChat:Llm:Runner` | `StartupGraceSeconds`、`PresencePollSeconds` |
-| `SwiboChat:Llm:Health` | `Enabled`、`IntervalSeconds`、`RedWindowMinutes`、`ProbeTimeoutSeconds` |
+| `Thinking` | `ThinkingCharBudget`、`ThinkingBudgetSeconds` |
+| `Timeouts` | `FirstTokenSeconds`、`IdleSeconds` |
+| `Wol` | `Attempts`、`IntervalSeconds`、`RunnerAttempts`、`RunnerIntervalSeconds` |
+| `Runner` | `StartupGraceSeconds`、`PresencePollSeconds` |
+| `Health` | `Enabled`、`IntervalSeconds`、`RedWindowMinutes`、`ProbeTimeoutSeconds` |
 
 ## 別プロセスの実行機との契約
 

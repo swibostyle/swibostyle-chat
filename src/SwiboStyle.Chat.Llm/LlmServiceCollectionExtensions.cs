@@ -10,28 +10,29 @@ public static class LlmServiceCollectionExtensions
 {
     /// <summary>
     /// レジストリ・クライアント・ルータなどを登録する。プロバイダは利用側が <see cref="LlmProviderRegistry.ReplaceAll"/> で流し込む。
-    /// config を渡すと <c>SwiboChat:Llm:*</c> で既定値を上書きできる。
+    /// section には、この層の設定の節を渡す（例：<c>configuration.GetSection("SwiboChat:Llm")</c>）。
+    /// 節の名前は利用側が決める。渡さなければ、コードの既定値を使う。
     /// </summary>
-    public static IServiceCollection AddSwiboChatLlm(this IServiceCollection services, IConfiguration? config = null)
+    public static IServiceCollection AddSwiboChatLlm(this IServiceCollection services, IConfiguration? section = null)
     {
         services.AddHttpClient();
         // モデルの読み込みや長い思考を打ち切らないように、全体のタイムアウトは無効にする
         services.AddHttpClient(LlmClientOptions.HttpClientName, c => c.Timeout = Timeout.InfiniteTimeSpan);
         // TimeSpan の文字列の書式は紛らわしいので、秒数で受ける
         var llmClientOptions = new LlmClientOptions();
-        var thinkingSection = config?.GetSection("SwiboChat:Llm:Thinking");
+        var thinkingSection = section?.GetSection("Thinking");
         if (thinkingSection?["ThinkingCharBudget"] is string cb && int.TryParse(cb, out var charBudget))
             llmClientOptions.ThinkingCharBudget = charBudget;
         if (thinkingSection?["ThinkingBudgetSeconds"] is string tb && double.TryParse(tb, out var budgetSeconds))
             llmClientOptions.ThinkingBudget = TimeSpan.FromSeconds(budgetSeconds);
-        var timeoutsSection = config?.GetSection("SwiboChat:Llm:Timeouts");
+        var timeoutsSection = section?.GetSection("Timeouts");
         if (timeoutsSection?["FirstTokenSeconds"] is string fts && double.TryParse(fts, out var firstTokenSeconds) && firstTokenSeconds > 0)
             llmClientOptions.FirstTokenTimeout = TimeSpan.FromSeconds(firstTokenSeconds);
         if (timeoutsSection?["IdleSeconds"] is string ids && double.TryParse(ids, out var idleSeconds) && idleSeconds > 0)
             llmClientOptions.IdleTimeout = TimeSpan.FromSeconds(idleSeconds);
         services.AddSingleton(llmClientOptions);
         var wolPolicy = WolPolicy.Default;
-        var wolSection = config?.GetSection("SwiboChat:Llm:Wol");
+        var wolSection = section?.GetSection("Wol");
         if (wolSection?["Attempts"] is string wolA && int.TryParse(wolA, out var wolAttempts) && wolAttempts > 0)
             wolPolicy = wolPolicy with { Attempts = wolAttempts };
         if (wolSection?["IntervalSeconds"] is string wolI && double.TryParse(wolI, out var wolIntervalSeconds) && wolIntervalSeconds > 0)
@@ -42,13 +43,13 @@ public static class LlmServiceCollectionExtensions
             wolPolicy = wolPolicy with { RunnerInterval = TimeSpan.FromSeconds(runnerIntervalSeconds) };
         services.AddSingleton(wolPolicy);
         var runnerGrace = RunnerGracePolicy.Default;
-        var runnerSection = config?.GetSection("SwiboChat:Llm:Runner");
+        var runnerSection = section?.GetSection("Runner");
         if (runnerSection?["StartupGraceSeconds"] is string rg && double.TryParse(rg, out var graceSeconds) && graceSeconds > 0)
             runnerGrace = runnerGrace with { StartupGrace = TimeSpan.FromSeconds(graceSeconds) };
         if (runnerSection?["PresencePollSeconds"] is string rp && double.TryParse(rp, out var pollSeconds) && pollSeconds > 0)
             runnerGrace = runnerGrace with { PollInterval = TimeSpan.FromSeconds(pollSeconds) };
         services.AddSingleton(runnerGrace);
-        services.AddSingleton(config?.GetSection("SwiboChat:Llm:Health").Get<ProviderHealthOptions>() ?? new ProviderHealthOptions());
+        services.AddSingleton(section?.GetSection("Health").Get<ProviderHealthOptions>() ?? new ProviderHealthOptions());
         services.AddSingleton<LlmProviderRegistry>();
         // Local と Runner のクライアントは任意。未登録でも HTTP の経路は動く
         services.AddSingleton<OpenAiCompatibleClient>();
