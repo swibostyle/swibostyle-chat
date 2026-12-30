@@ -70,6 +70,18 @@ public class ChannelAccessTests
     }
 
     [Fact]
+    public void AGrantWithoutAKnownLevelReachesNobody()
+    {
+        var p = Local("keiri");
+        Participant[] participants = [p];
+        ChannelGrant[] grants = [new(Hall, GrantTarget.Everyone, (ChannelAccessLevel)0)];
+        GroupMembership[] memberships = [new(Leads, p.Id, Role: "lead")];
+
+        Assert.Null(ChannelAccess.LevelFor(Hall, p, grants, memberships));
+        Assert.Empty(ChannelAccess.RoleHolders(Hall, "lead", grants, memberships, participants));
+    }
+
+    [Fact]
     public void ARetiredParticipantReachesNothing()
     {
         var p = Local("old", retired: true);

@@ -34,7 +34,7 @@ public static class ChannelAccess
             .ToHashSet();
 
         ChannelAccessLevel? level = null;
-        foreach (var grant in grants.Where(g => g.ChannelId == channelId))
+        foreach (var grant in grants.Where(g => g.ChannelId == channelId && Enum.IsDefined(g.Level)))
         {
             if (Reaches(grant.Target, participant, groups) && (level is null || grant.Level > level))
             {
