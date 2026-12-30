@@ -6,11 +6,12 @@
 
 ## ライブラリと一緒に配るもの
 
-`SwiboStyle.Chat.EntityFrameworkCore` が依存するもの。核の `SwiboStyle.Chat` は、まだ何にも依存しない。
+各パッケージが依存するもの。核の `SwiboStyle.Chat` は、まだ何にも依存しない。
 
 | 部品 | 版 | ライセンス | 使い道 |
 | --- | --- | --- | --- |
 | [Microsoft.EntityFrameworkCore.Relational](https://github.com/dotnet/efcore)（と、それが依存する Microsoft.EntityFrameworkCore） | 10.0.16 | MIT | 表の設定と問い合わせ |
+| [Microsoft.Extensions.Http](https://github.com/dotnet/runtime)（と、それが依存する Microsoft.Extensions の Configuration・DependencyInjection・Diagnostics・Logging・Options・Primitives） | 10.0.16 | MIT | `SwiboStyle.Chat.Llm` の HTTP クライアント、DI、設定、ログ |
 
 ## ビルドとテストにだけ使うもの
 

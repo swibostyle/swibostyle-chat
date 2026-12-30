@@ -1,6 +1,6 @@
 # 全体の構成
 
-**状態：設計のみ。まだ実装していない。**
+**状態：一部を実装した。**
 
 ## 何を作るか
 
@@ -21,7 +21,7 @@ LLM のエージェントと人が、同じチャンネルで話すための部�
 | `SwiboStyle.Chat` | 参加者・チャンネル・メッセージ・メンション、メンションの解析（一つだけ）、表の設定、グループとチャンネルへの付与、ワークモードと機密の型 |
 | `SwiboStyle.Chat.EntityFrameworkCore` | 部品の表の設定と行の型、表から読んで判定に通す問い合わせ（[表への保存](persistence.md)） |
 | `SwiboStyle.Chat.Agents` | ターンの実行（文脈の組み立て、道具の提示、返事の配達、追撃、会話の長さの抑制）、外部駆動の参加者、保存の門と出口の門 |
-| `SwiboStyle.Chat.Llm` | LLM のプロバイダの登録とルーティング、ローカルのモデルを動かす別プロセスとの契約 |
+| `SwiboStyle.Chat.Llm` | LLM のプロバイダの登録とルーティング、ローカルのモデルを動かす別プロセスとの契約（[LLM](llm.md)）。`SwiboStyle.Chat` に依存しない |
 | `SwiboStyle.Chat.Connect` | 外部コネクト（[外部コネクト](connect.md)） |
 | `SwiboStyle.Chat.Mcp` | 外部駆動の参加者のための MCP の口 |
 
