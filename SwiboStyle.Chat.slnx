@@ -3,10 +3,12 @@
     <Project Path="src/SwiboStyle.Chat/SwiboStyle.Chat.csproj" />
     <Project Path="src/SwiboStyle.Chat.EntityFrameworkCore/SwiboStyle.Chat.EntityFrameworkCore.csproj" />
     <Project Path="src/SwiboStyle.Chat.Llm/SwiboStyle.Chat.Llm.csproj" />
+    <Project Path="src/SwiboStyle.Chat.Agents/SwiboStyle.Chat.Agents.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/SwiboStyle.Chat.Tests/SwiboStyle.Chat.Tests.csproj" />
     <Project Path="tests/SwiboStyle.Chat.EntityFrameworkCore.Tests/SwiboStyle.Chat.EntityFrameworkCore.Tests.csproj" />
     <Project Path="tests/SwiboStyle.Chat.Llm.Tests/SwiboStyle.Chat.Llm.Tests.csproj" />
+    <Project Path="tests/SwiboStyle.Chat.Agents.Tests/SwiboStyle.Chat.Agents.Tests.csproj" />
   </Folder>
 </Solution>

@@ -12,6 +12,7 @@
 | --- | --- | --- | --- |
 | [Microsoft.EntityFrameworkCore.Relational](https://github.com/dotnet/efcore)（と、それが依存する Microsoft.EntityFrameworkCore） | 10.0.16 | MIT | 表の設定と問い合わせ |
 | [Microsoft.Extensions.Http](https://github.com/dotnet/runtime)（と、それが依存する Microsoft.Extensions の Configuration・DependencyInjection・Diagnostics・Logging・Options・Primitives） | 10.0.16 | MIT | `SwiboStyle.Chat.Llm` の HTTP クライアント、DI、設定、ログ |
+| [Microsoft.Extensions.Hosting.Abstractions](https://github.com/dotnet/runtime)（と、それが依存する Microsoft.Extensions の Configuration・DependencyInjection・Diagnostics・FileProviders・Logging の Abstractions） | 10.0.16 | MIT | `SwiboStyle.Chat.Agents` の定周期のサービス |
 
 ## ビルドとテストにだけ使うもの
 
