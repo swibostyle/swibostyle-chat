@@ -401,6 +401,35 @@ public class LlmStreamingClientTests
     }
 
     [Fact]
+    public async Task GetModelContext_does_not_use_another_loaded_models_length()
+    {
+        var handler = new OllamaApiHandler(psJson: "{\"models\":[{\"name\":\"other:8b\",\"model\":\"other:8b\",\"context_length\":32768}]}",
+            showJson: "{\"parameters\":\"num_ctx 4096\"}");
+        Assert.Equal(4096, await Client(handler).GetModelContextTokensAsync(Ollama, "m"));
+    }
+
+    [Theory]
+    [InlineData("m", "m:latest")]
+    [InlineData("m:latest", "m")]
+    [InlineData("M:8B", "m:8b")]
+    [InlineData("hf.co/org/m", "hf.co/org/m:latest")]
+    public async Task GetModelContext_matches_names_that_differ_only_by_default_tag_or_case(string asked, string loaded)
+    {
+        var handler = new OllamaApiHandler(psJson: "{\"models\":[{\"name\":\"" + loaded + "\",\"context_length\":4096}]}",
+            showJson: "{\"parameters\":\"num_ctx 8192\"}");
+        Assert.Equal(4096, await Client(handler).GetModelContextTokensAsync(Ollama, asked));
+    }
+
+    [Theory]
+    [InlineData("m:8b", "m:4b")]
+    [InlineData("m", "m:8b")]
+    [InlineData("org/m", "m")]
+    public void SameOllamaModel_keeps_different_tags_and_names_apart(string a, string b)
+    {
+        Assert.False(OpenAiCompatibleClient.SameOllamaModel(a, b));
+    }
+
+    [Fact]
     public async Task GetModelContext_falls_back_to_show_num_ctx_when_not_loaded()
     {
         var handler = new OllamaApiHandler(psJson: "{\"models\":[]}", showJson: "{\"parameters\":\"num_ctx 8192\\nstop x\"}");

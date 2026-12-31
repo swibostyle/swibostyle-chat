@@ -553,6 +553,19 @@ public sealed class OpenAiCompatibleClient(IHttpClientFactory httpFactory, LlmCl
         return new Uri($"{b}/api/{path}");
     }
 
+    /// <summary>
+    /// Ollama のモデル名が同じモデルを指すか。大文字と小文字を区別せず、タグの無い名前は <c>:latest</c> として比べる
+    /// （Ollama は、タグを省いた名前を <c>:latest</c> として扱い、一覧にはタグ付きで返す）。
+    /// </summary>
+    internal static bool SameOllamaModel(string? a, string? b)
+    {
+        if (string.IsNullOrEmpty(a) || string.IsNullOrEmpty(b))
+            return false;
+        return string.Equals(WithTag(a), WithTag(b), StringComparison.OrdinalIgnoreCase);
+
+        static string WithTag(string name) => name.IndexOf(':', name.LastIndexOf('/') + 1) >= 0 ? name : name + ":latest";
+    }
+
     /// <summary>Ollama の実効のコンテキスト長。<c>/api/ps</c> の値、次に <c>/api/show</c> の <c>num_ctx</c>。学習時の最大長は使わない（実行時の長さと違うため）。</summary>
     public async Task<int?> GetModelContextTokensAsync(LlmProviderConfig provider, string model, CancellationToken ct = default)
     {
@@ -570,18 +583,17 @@ public sealed class OpenAiCompatibleClient(IHttpClientFactory httpFactory, LlmCl
                     var psDoc = await psRes.Content.ReadFromJsonAsync<JsonElement>(JsonOpts, ct);
                     if (psDoc.TryGetProperty("models", out var models) && models.ValueKind == JsonValueKind.Array)
                     {
+                        // ロード済みが 1 件でも、名前が違えば別のモデルとして扱う（未ロードのモデルに、
+                        // ロード済みの別のモデルの長さを返さない）。名前の書き方の違いは、タグの補完で吸収する。
                         JsonElement? match = null;
-                        var loaded = 0;
                         foreach (var m in models.EnumerateArray())
                         {
-                            loaded++;
                             var name = m.TryGetProperty("name", out var n) ? n.GetString() : null;
                             var mid = m.TryGetProperty("model", out var mo) ? mo.GetString() : null;
-                            if (name == model || mid == model)
+                            if (SameOllamaModel(name, model) || SameOllamaModel(mid, model))
                                 match = m;
                         }
-                        var target = match ?? (loaded == 1 ? models.EnumerateArray().First() : (JsonElement?)null);
-                        if (target is { } t && t.TryGetProperty("context_length", out var cl)
+                        if (match is { } t && t.TryGetProperty("context_length", out var cl)
                             && cl.ValueKind == JsonValueKind.Number && cl.TryGetInt32(out var live) && live > 0)
                             return live;
                     }
