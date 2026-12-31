@@ -559,10 +559,16 @@ public static partial class ToolCallText
         }
     }
 
-    /// <summary>呼び出しの体裁を備えた <c>{…}</c> と、波括弧で囲まない <c>tool_calls: [ … ]</c>。</summary>
+    /// <summary>
+    /// 呼び出しの体裁を備えた <c>{…}</c> とその配列、波括弧で囲まない <c>tool_calls: [ … ]</c>。
+    /// 配列は、括弧が残ると端の呼び出しが途中扱いになるので、中の <c>{…}</c> より先に返して全体を1つの範囲にする。
+    /// </summary>
     private static IEnumerable<CensorSpan> EnumerateEnvelopeSpans(string text, HashSet<string> known)
     {
-        foreach (var (start, end) in EnumerateJsonObjectSpans(text))
+        var objects = EnumerateJsonObjectSpans(text).ToList();
+        foreach (var array in EnumerateEnvelopeArraySpans(text, objects, known))
+            yield return array;
+        foreach (var (start, end) in objects)
         {
             var span = text[start..end];
             if (!ContainsToolCallEnvelope(span, known))
@@ -590,6 +596,65 @@ public static partial class ToolCallText
                 continue;
             }
             pos = key + "tool_calls".Length;
+        }
+    }
+
+    /// <summary>
+    /// 全要素が単体でも呼び出しとして読める <c>[ … ]</c>。1つでも読めなければ返さない（一部だけ実行しない）。
+    /// <c>tool_calls:</c> の値の配列は、キーごと読む側に任せる。
+    /// </summary>
+    private static IEnumerable<CensorSpan> EnumerateEnvelopeArraySpans(
+        string text, IReadOnlyList<(int Start, int End)> objects, HashSet<string> known)
+    {
+        for (var first = 0; first < objects.Count; first++)
+        {
+            var open = PreviousNonSpace(text, objects[first].Start);
+            if (open < 0 || text[open] != '[' || FollowsToolCallsKey(text, open))
+                continue;
+            var last = first;
+            var next = NextNonSpace(text, objects[last].End);
+            while (last + 1 < objects.Count && next < text.Length && text[next] == ','
+                && NextNonSpace(text, next + 1) == objects[last + 1].Start)
+            {
+                last++;
+                next = NextNonSpace(text, objects[last].End);
+            }
+            if (next >= text.Length || text[next] != ']')
+                continue;
+            var allCalls = objects.Skip(first).Take(last - first + 1).All(o =>
+            {
+                var element = text[o.Start..o.End];
+                return ContainsToolCallEnvelope(element, known) && ClassifyEnvelope(element, known).Calls is not null;
+            });
+            if (!allCalls)
+                continue;
+            var (calls, attempted, broken) = ClassifyEnvelope(text[open..(next + 1)], known);
+            yield return new CensorSpan(open, next + 1, CensorSpanKind.Envelope, calls, attempted, broken,
+                InDocumentationFence(text, open));
+        }
+
+        static int PreviousNonSpace(string text, int pos)
+        {
+            var i = pos - 1;
+            while (i >= 0 && char.IsWhiteSpace(text[i]))
+                i--;
+            return i;
+        }
+
+        static int NextNonSpace(string text, int pos)
+        {
+            while (pos < text.Length && char.IsWhiteSpace(text[pos]))
+                pos++;
+            return pos;
+        }
+
+        static bool FollowsToolCallsKey(string text, int open)
+        {
+            var colon = PreviousNonSpace(text, open);
+            if (colon < 0 || text[colon] != ':')
+                return false;
+            var key = text.AsSpan(0, colon).TrimEnd().TrimEnd('"');
+            return key.EndsWith(ToolCallsKey, StringComparison.OrdinalIgnoreCase);
         }
     }
 
