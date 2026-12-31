@@ -165,6 +165,14 @@ public sealed class LlmRouter(
         Exception? last = null;
         // ライブ表示に失敗した試行の出力が残っているか。次の試行の前に Reset を出す。
         var liveDirty = false;
+        // この試行で、呼び出し側へ片を流したか。クライアントが例外に印を付けるかに頼らず、ルータ自身が覚える
+        // （印を付け忘れたクライアントの途中出力が、次の候補の出力の前に残るのを防ぐ）。
+        var forwarded = false;
+        Action<LlmDelta>? trackedDelta = onDelta is null ? null : d =>
+        {
+            Volatile.Write(ref forwarded, true);
+            onDelta(d);
+        };
         // コンテキスト超過は最後まで保持し、全滅時の原因にする（呼び出し側が文脈を縮めて再試行できるように）。
         Exception? contextOverflow = null;
         var attempts = new List<LlmAttempt>();
@@ -232,15 +240,16 @@ public sealed class LlmRouter(
                         onDelta?.Invoke(LlmDelta.Reset);
                         liveDirty = false;
                     }
+                    Volatile.Write(ref forwarded, false);
                     try
                     {
                         var keepAlive = provider.KeepAliveFor(model);
                         var result = jsonSchema is not null && client is IJsonSchemaClient schemaClient
                             ? await schemaClient.ChatWithJsonSchemaAsync(provider, model.Name, messages, jsonSchema, keepAlive, reasoningEffort, ct)
                             : toolChoice is not null && client is IToolChoiceClient toolChoiceClient
-                                ? await toolChoiceClient.ChatStreamAsync(provider, model.Name, messages, tools, keepAlive, reasoningEffort, onDelta, toolChoice, ct)
+                                ? await toolChoiceClient.ChatStreamAsync(provider, model.Name, messages, tools, keepAlive, reasoningEffort, trackedDelta, toolChoice, ct)
                             : client is ILlmStreamingClient streaming
-                                ? await streaming.ChatStreamAsync(provider, model.Name, messages, tools, keepAlive, reasoningEffort, onDelta, ct)
+                                ? await streaming.ChatStreamAsync(provider, model.Name, messages, tools, keepAlive, reasoningEffort, trackedDelta, ct)
                                 : await client.ChatAsync(provider, model.Name, messages, tools, keepAlive, ct);
                         health?.ReportCallOk(provider.Name, _timeProvider.GetUtcNow().ToUnixTimeSeconds());
                         if (result.ServerStats is { } serverStats)
@@ -253,7 +262,7 @@ public sealed class LlmRouter(
                     catch (Exception ex) when (ex is not OperationCanceledException)
                     {
                         last = ex;
-                        if (IsStreamedOutput(ex))
+                        if (Volatile.Read(ref forwarded) || IsStreamedOutput(ex))
                             liveDirty = true;
                         if (IsSlowTimeout(ex))
                             health?.ReportCallSlow(provider.Name, _timeProvider.GetUtcNow().ToUnixTimeSeconds(), Brief(ex.Message));
